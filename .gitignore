@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Testing and coverage
+coverage/
+playwright-report/
+test-results/
+
+# Prisma generated client (if generated here)
+backend/src/generated/prisma/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Original assessment document
+/Event Ticket Booking System Incubyte Assessment.pdf
+
+# Automatically generated AI tooling
+/backend/.claude/
+/backend/.windsurf/
+/backend/.agents/
+/backend/skills-lock.json
