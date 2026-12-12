@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: registers a customer, hashes the password, and never returns the hash
+ok 1 - registers a customer, hashes the password, and never returns the hash
+  ---
+  duration_ms: 364.908695
+  type: 'test'
+  ...
+# Subtest: rejects duplicate email regardless of case
+ok 2 - rejects duplicate email regardless of case
+  ---
+  duration_ms: 584.802837
+  type: 'test'
+  ...
+# Subtest: rejects invalid registration data
+ok 3 - rejects invalid registration data
+  ---
+  duration_ms: 3.987594
+  type: 'test'
+  ...
+# Subtest: logs in with correct credentials and rejects invalid credentials
+ok 4 - logs in with correct credentials and rejects invalid credentials
+  ---
+  duration_ms: 894.36199
+  type: 'test'
+  ...
+# Subtest: events require a valid JWT and administrative writes require admin
+ok 5 - events require a valid JWT and administrative writes require admin
+  ---
+  duration_ms: 67.030997
+  type: 'test'
+  ...
+# Subtest: admin can create, update and delete an event
+ok 6 - admin can create, update and delete an event
+  ---
+  duration_ms: 14.238135
+  type: 'test'
+  ...
+# Subtest: rejects duplicate event codes on create and update
+ok 7 - rejects duplicate event codes on create and update
+  ---
+  duration_ms: 10.050756
+  type: 'test'
+  ...
+# Subtest: rejects invalid inventory and invalid resource ID
+ok 8 - rejects invalid inventory and invalid resource ID
+  ---
+  duration_ms: 11.774855
+  type: 'test'
+  ...
+# Subtest: list returns future events in chronological order and excludes past events
+ok 9 - list returns future events in chronological order and excludes past events
+  ---
+  duration_ms: 9.84421
+  type: 'test'
+  ...
+# Subtest: search requires authentication
+ok 10 - search requires authentication
+  ---
+  duration_ms: 37.57574
+  type: 'test'
+  ...
+# Subtest: search matches name and venue case-insensitively and category exactly, excluding past events
+ok 11 - search matches name and venue case-insensitively and category exactly, excluding past events
+  ---
+  duration_ms: 42.889284
+  type: 'test'
+  ...
+# Subtest: combines inclusive date and price ranges
+ok 12 - combines inclusive date and price ranges
+  ---
+  duration_ms: 19.05207
+  type: 'test'
+  ...
+# Subtest: invalid, inverted or repeated range parameters return 400
+ok 13 - invalid, inverted or repeated range parameters return 400
+  ---
+  duration_ms: 24.813887
+  type: 'test'
+  ...
+# Subtest: returns an empty array when no events match
+ok 14 - returns an empty array when no events match
+  ---
+  duration_ms: 14.418161
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2134.415424

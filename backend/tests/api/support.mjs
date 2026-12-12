@@ -26,7 +26,15 @@ export function memoryStore() {
       events.splice(i,1);
     },
     async listEvents(filter) {
-      return events.filter(e=>e.startsAt>filter.now).sort((a,b)=>a.startsAt-b.startsAt);
+      return events.filter(e=>e.startsAt>filter.now
+        && (!filter.name || e.name.toLowerCase().includes(filter.name.toLowerCase()))
+        && (!filter.venue || e.venue.toLowerCase().includes(filter.venue.toLowerCase()))
+        && (!filter.category || e.category.toLowerCase()===filter.category.toLowerCase())
+        && (!filter.from || e.startsAt>=filter.from)
+        && (!filter.to || e.startsAt<=filter.to)
+        && (filter.minPricePaise===undefined || e.ticketPricePaise>=filter.minPricePaise)
+        && (filter.maxPricePaise===undefined || e.ticketPricePaise<=filter.maxPricePaise)
+      ).sort((a,b)=>a.startsAt-b.startsAt || a.id.localeCompare(b.id));
     },
   };
 }

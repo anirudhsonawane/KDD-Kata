@@ -30,6 +30,13 @@ export interface EventRecord extends EventInput {
 }
 export interface EventFilter {
   now: Date;
+  name?: string;
+  venue?: string;
+  category?: string;
+  from?: Date;
+  to?: Date;
+  minPricePaise?: number;
+  maxPricePaise?: number;
 }
 export interface EventStore {
   createEvent(data: EventInput): Promise<EventRecord>;

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { authenticate, requireAdmin } from './auth.js';
 import { HttpError, isDatabaseError } from './http.js';
+import { parseEventFilters } from './event-filters.js';
 import type { Store } from './store.js';
 
 const money = z.number().int().min(0).max(2147483647);
@@ -28,6 +29,9 @@ export function eventRouter(store: Store, secret: string, clock: ()=>Date) {
   router.use(authenticate(store,secret));
   router.get('/',async (_req,res)=>{
     res.json(await store.listEvents({now:clock()}));
+  });
+  router.get('/search',async (req,res)=>{
+    res.json(await store.listEvents(parseEventFilters(req.query,clock())));
   });
   router.post('/',requireAdmin,async (req,res)=>{
     const data=eventInput.parse(req.body);
