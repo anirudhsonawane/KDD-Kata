@@ -13,3 +13,28 @@ export interface UserStore {
   findUserById(id: string): Promise<UserRecord | null>;
   createUser(data: { name: string; email: string; passwordHash: string }): Promise<UserRecord>;
 }
+
+export interface EventInput {
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: string;
+  startsAt: Date;
+  ticketPricePaise: number;
+  availableSeats: number;
+}
+export interface EventRecord extends EventInput {
+  id: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+export interface EventFilter {
+  now: Date;
+}
+export interface EventStore {
+  createEvent(data: EventInput): Promise<EventRecord>;
+  updateEvent(id: string, data: EventInput): Promise<EventRecord>;
+  deleteEvent(id: string): Promise<void>;
+  listEvents(filter: EventFilter): Promise<EventRecord[]>;
+}
+export type Store = UserStore & EventStore;
