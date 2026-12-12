@@ -1,0 +1,2 @@
+Baseline before booking migration: bookings table absent (retrospective verification).
+All three SQL migrations applied successfully to PGlite (PostgreSQL WASM). Booking default, snapshot, FK, positive tickets, nonnegative inventory/price and deletion restriction verified.

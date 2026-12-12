@@ -1,0 +1,1 @@
+Prisma adapter and Express register, role lookup, create, duplicate, search and delete passed against PostgreSQL WASM socket using supplied pre-existing User/Event generated client.

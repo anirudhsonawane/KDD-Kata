@@ -11,7 +11,7 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "npm run test:db && npm run test:api",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "db:validate": "prisma validate",
@@ -20,7 +20,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "test:api": "npm run build && node --test tests/api/auth.mjs tests/api/events.mjs tests/api/search.mjs tests/api/query.mjs",
-    "db:admin": "tsx src/admin.ts"
+    "db:admin": "tsx src/admin.ts",
+    "test:db": "vitest run"
   },
   "keywords": [],
   "author": "",
