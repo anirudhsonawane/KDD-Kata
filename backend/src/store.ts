@@ -1,4 +1,4 @@
-export type Role = 'CUSTOMER' | 'ADMIN';
+export type Role = "CUSTOMER" | "ADMIN";
 
 export interface UserRecord {
   id: string;
@@ -10,8 +10,14 @@ export interface UserRecord {
 
 export interface UserStore {
   findUserByEmail(email: string): Promise<UserRecord | null>;
+
   findUserById(id: string): Promise<UserRecord | null>;
-  createUser(data: { name: string; email: string; passwordHash: string }): Promise<UserRecord>;
+
+  createUser(data: {
+    name: string;
+    email: string;
+    passwordHash: string;
+  }): Promise<UserRecord>;
 }
 
 export interface EventInput {
@@ -23,11 +29,13 @@ export interface EventInput {
   ticketPricePaise: number;
   availableSeats: number;
 }
+
 export interface EventRecord extends EventInput {
   id: string;
   createdAt: Date;
   updatedAt: Date;
 }
+
 export interface EventFilter {
   now: Date;
   name?: string;
@@ -38,10 +46,34 @@ export interface EventFilter {
   minPricePaise?: number;
   maxPricePaise?: number;
 }
+
 export interface EventStore {
   createEvent(data: EventInput): Promise<EventRecord>;
+
   updateEvent(id: string, data: EventInput): Promise<EventRecord>;
+
   deleteEvent(id: string): Promise<void>;
+
   listEvents(filter: EventFilter): Promise<EventRecord[]>;
 }
-export type Store = UserStore & EventStore;
+
+export interface BookingRecord {
+  id: string;
+  userId: string;
+  eventId: string;
+  tickets: number;
+  totalPricePaise: number;
+  status: "CONFIRMED" | "CANCELLED";
+  bookedAt: Date;
+}
+
+export interface BookingStore {
+  bookEvent(
+    eventId: string,
+    userId: string,
+    tickets: number,
+    clock: () => Date,
+  ): Promise<BookingRecord>;
+}
+
+export type Store = UserStore & EventStore & BookingStore;

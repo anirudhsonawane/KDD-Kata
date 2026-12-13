@@ -1,40 +1,141 @@
-import { randomUUID } from 'node:crypto';
-export const secret = 'test-only-secret-at-least-32-characters-long';
+import { randomUUID } from "node:crypto";
+
+import { calculateBookingTotal } from "../../dist/booking.js";
+import { HttpError } from "../../dist/http.js";
+
+export const secret = "test-only-secret-at-least-32-characters-long";
+
 export function memoryStore() {
-  const users = [], events = [];
+  const users = [];
+  const events = [];
+  const bookings = [];
+
   return {
-    users, events,
-    async findUserByEmail(email) { return users.find(u=>u.email===email) ?? null; },
-    async findUserById(id) { return users.find(u=>u.id===id) ?? null; },
+    users,
+    events,
+    bookings,
+
+    async findUserByEmail(email) {
+      return users.find((user) => user.email === email) ?? null;
+    },
+
+    async findUserById(id) {
+      return users.find((user) => user.id === id) ?? null;
+    },
+
     async createUser(data) {
-      if(users.some(u=>u.email===data.email)) throw Object.assign(new Error('duplicate'), {code:'P2002'});
-      const user={id:randomUUID(), role:'CUSTOMER', ...data}; users.push(user); return user;
+      if (users.some((user) => user.email === data.email)) {
+        throw Object.assign(new Error("duplicate"), { code: "P2002" });
+      }
+
+      const user = {
+        id: randomUUID(),
+        role: "CUSTOMER",
+        ...data,
+      };
+
+      users.push(user);
+
+      return user;
     },
+
     async createEvent(data) {
-      if(events.some(e=>e.eventCode===data.eventCode)) throw Object.assign(new Error('duplicate'),{code:'P2002'});
-      const event={id:randomUUID(),createdAt:new Date(),updatedAt:new Date(),...data}; events.push(event); return event;
+      if (events.some((event) => event.eventCode === data.eventCode)) {
+        throw Object.assign(new Error("duplicate"), { code: "P2002" });
+      }
+
+      const event = {
+        id: randomUUID(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        ...data,
+      };
+
+      events.push(event);
+
+      return event;
     },
-    async updateEvent(id,data) {
-      const event=events.find(e=>e.id===id);
-      if(!event) throw Object.assign(new Error('missing'),{code:'P2025'});
-      if(events.some(e=>e.id!==id && e.eventCode===data.eventCode)) throw Object.assign(new Error('duplicate'),{code:'P2002'});
-      Object.assign(event,data,{updatedAt:new Date()}); return event;
+
+    async updateEvent(id, data) {
+      const event = events.find((event) => event.id === id);
+
+      if (!event) {
+        throw Object.assign(new Error("missing"), { code: "P2025" });
+      }
+
+      if (
+        events.some(
+          (event) => event.id !== id && event.eventCode === data.eventCode,
+        )
+      ) {
+        throw Object.assign(new Error("duplicate"), { code: "P2002" });
+      }
+
+      Object.assign(event, data, {
+        updatedAt: new Date(),
+      });
+
+      return event;
     },
+
     async deleteEvent(id) {
-      const i=events.findIndex(e=>e.id===id);
-      if(i<0) throw Object.assign(new Error('missing'),{code:'P2025'});
-      events.splice(i,1);
+      const index = events.findIndex((event) => event.id === id);
+
+      if (index < 0) {
+        throw Object.assign(new Error("missing"), { code: "P2025" });
+      }
+
+      events.splice(index, 1);
     },
+
+    async bookEvent(eventId, userId, tickets, clock) {
+      const event = events.find((event) => event.id === eventId);
+
+      if (!event) {
+        throw new HttpError(404, "EVENT_NOT_FOUND", "Event not found");
+      }
+
+      const bookedAt = clock();
+
+      const totalPricePaise = calculateBookingTotal(event, tickets, bookedAt);
+
+      const booking = {
+        id: randomUUID(),
+        eventId,
+        userId,
+        tickets,
+        totalPricePaise,
+        status: "CONFIRMED",
+        bookedAt,
+      };
+
+      event.availableSeats -= tickets;
+      event.updatedAt = bookedAt;
+
+      bookings.push(booking);
+
+      return booking;
+    },
+
     async listEvents(filter) {
-      return events.filter(e=>e.startsAt>filter.now
-        && (!filter.name || e.name.toLowerCase().includes(filter.name.toLowerCase()))
-        && (!filter.venue || e.venue.toLowerCase().includes(filter.venue.toLowerCase()))
-        && (!filter.category || e.category.toLowerCase()===filter.category.toLowerCase())
-        && (!filter.from || e.startsAt>=filter.from)
-        && (!filter.to || e.startsAt<=filter.to)
-        && (filter.minPricePaise===undefined || e.ticketPricePaise>=filter.minPricePaise)
-        && (filter.maxPricePaise===undefined || e.ticketPricePaise<=filter.maxPricePaise)
-      ).sort((a,b)=>a.startsAt-b.startsAt || a.id.localeCompare(b.id));
+      return events
+        .filter(
+          (event) =>
+            event.startsAt > filter.now &&
+            (!filter.name ||
+              event.name.toLowerCase().includes(filter.name.toLowerCase())) &&
+            (!filter.venue ||
+              event.venue.toLowerCase().includes(filter.venue.toLowerCase())) &&
+            (!filter.category ||
+              event.category.toLowerCase() === filter.category.toLowerCase()) &&
+            (!filter.from || event.startsAt >= filter.from) &&
+            (!filter.to || event.startsAt <= filter.to) &&
+            (filter.minPricePaise === undefined ||
+              event.ticketPricePaise >= filter.minPricePaise) &&
+            (filter.maxPricePaise === undefined ||
+              event.ticketPricePaise <= filter.maxPricePaise),
+        )
+        .sort((a, b) => a.startsAt - b.startsAt || a.id.localeCompare(b.id));
     },
   };
 }
