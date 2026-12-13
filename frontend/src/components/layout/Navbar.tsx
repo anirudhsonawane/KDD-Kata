@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 
-import { ArrowUpRight, ChevronDown, Menu, X, LogOut } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Menu, X, LogOut, UserRound } from "lucide-react";
 
 import { Link, NavLink } from "react-router-dom";
 
@@ -54,8 +54,6 @@ export function Navbar({ user, onSignOut }: LayoutProps) {
     closePanels();
     onSignOut?.();
   }
-
-  const initial = user?.name.trim().charAt(0).toUpperCase() || "U";
 
   return (
     <header className="ticketly-header" onKeyDown={handleKeyDown}>
@@ -144,7 +142,7 @@ export function Navbar({ user, onSignOut }: LayoutProps) {
                 onClick={toggleAccount}
               >
                 <span className="ticketly-account__avatar" aria-hidden="true">
-                  {initial}
+                  <UserRound size={16} aria-hidden="true" />
                 </span>
 
                 <span className="ticketly-account__label">Account</span>

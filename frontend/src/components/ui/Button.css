@@ -22,9 +22,7 @@
 
   transition:
     transform var(--duration-fast) var(--ease-standard),
-    box-shadow var(--duration-fast) var(--ease-standard),
-    background-color var(--duration-normal),
-    color var(--duration-normal);
+    box-shadow var(--duration-fast) var(--ease-standard);
 }
 
 /* Primary */
