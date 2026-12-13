@@ -1,0 +1,139 @@
+.ticketly-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+}
+
+/* Field label */
+.ticketly-field__label {
+  display: block;
+
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+
+  color: var(--color-text-primary);
+}
+
+/* Required indicator */
+.ticketly-field__required {
+  color: var(--color-danger);
+}
+
+/* Shared input and select control */
+.ticketly-field__control {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+
+  box-sizing: border-box;
+
+  padding: var(--space-3) var(--space-4);
+
+  border: var(--border-width-strong) solid var(--color-border);
+  border-radius: var(--radius-none);
+
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+
+  transition:
+    border-color var(--duration-fast),
+    box-shadow var(--duration-normal),
+    background-color var(--duration-normal);
+}
+
+/* Placeholder */
+.ticketly-field__control::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+
+/* Focus */
+.ticketly-field__control:focus {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+
+  border-color: var(--color-ink);
+  box-shadow: 4px 4px 0 var(--color-accent);
+}
+
+/* Select */
+.ticketly-select {
+  cursor: pointer;
+  padding-right: var(--space-8);
+}
+
+/* Validation error */
+.ticketly-field__control[aria-invalid="true"] {
+  border-color: var(--color-danger);
+  background-color: #fff5ef;
+}
+
+.ticketly-field__control[aria-invalid="true"]:focus {
+  outline-color: var(--color-danger);
+  box-shadow: 4px 4px 0 var(--color-danger-surface);
+}
+
+/* Disabled */
+.ticketly-field__control:disabled {
+  background-color: var(--color-disabled);
+  color: var(--color-disabled-text);
+  border-color: var(--color-border-muted);
+
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Read-only inputs */
+.ticketly-input:read-only {
+  background-color: var(--color-paper);
+}
+
+/* Helper text */
+.ticketly-field__helper {
+  margin: 0;
+
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+
+  color: var(--color-text-secondary);
+}
+
+/* Error message */
+.ticketly-field__error {
+  margin: 0;
+
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+
+  color: var(--color-danger);
+}
+
+/* Responsive controls */
+@media (max-width: 640px) {
+  .ticketly-field__control {
+    min-height: 48px;
+    font-size: 1rem;
+  }
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .ticketly-field__control {
+    transition: none;
+  }
+}
