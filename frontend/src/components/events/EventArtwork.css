@@ -1,0 +1,181 @@
+.ticketly-artwork {
+  --artwork-background: #d8f64a;
+  --artwork-foreground: #20251d;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  min-height: 150px;
+
+  padding: var(--space-4);
+
+  background-color: var(--artwork-background);
+  color: var(--artwork-foreground);
+
+  user-select: none;
+}
+
+/* Category colour themes */
+
+.ticketly-artwork[data-category="music"] {
+  --artwork-background: #58348b;
+  --artwork-foreground: #f1d7ff;
+}
+
+.ticketly-artwork[data-category="technology"] {
+  --artwork-background: #163d3b;
+  --artwork-foreground: #dcf88a;
+}
+
+.ticketly-artwork[data-category="comedy"] {
+  --artwork-background: #efa573;
+  --artwork-foreground: #602b2c;
+}
+
+.ticketly-artwork[data-category="arts"] {
+  --artwork-background: #b5c8ef;
+  --artwork-foreground: #172f6a;
+}
+
+.ticketly-artwork[data-category="sports"] {
+  --artwork-background: #d8eb9a;
+  --artwork-foreground: #315020;
+}
+
+.ticketly-artwork[data-category="food"] {
+  --artwork-background: #a43d45;
+  --artwork-foreground: #ffe3a0;
+}
+
+/* Decorative patterns */
+
+.ticketly-artwork__pattern {
+  position: absolute;
+  z-index: -1;
+
+  top: -10%;
+  right: -12%;
+
+  width: 75%;
+  aspect-ratio: 1;
+
+  opacity: 0.32;
+
+  border-radius: 50%;
+
+  background-image: repeating-radial-gradient(
+    circle,
+    transparent 0 10px,
+    currentColor 11px 13px
+  );
+
+  transform: rotate(-20deg);
+
+  pointer-events: none;
+}
+
+.ticketly-artwork[data-category="technology"] .ticketly-artwork__pattern {
+  border-radius: 0;
+
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 12px,
+    currentColor 13px 15px
+  );
+}
+
+.ticketly-artwork[data-category="comedy"] .ticketly-artwork__pattern {
+  background-image: repeating-radial-gradient(
+    circle,
+    transparent 0 12px,
+    currentColor 13px 20px
+  );
+}
+
+.ticketly-artwork[data-category="arts"] .ticketly-artwork__pattern {
+  border-radius: 0;
+
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 14px,
+    currentColor 15px 24px
+  );
+
+  transform: rotate(25deg);
+}
+
+.ticketly-artwork[data-category="sports"] .ticketly-artwork__pattern {
+  background-image: none;
+
+  border: 18px double currentColor;
+
+  transform: rotate(-15deg);
+}
+
+.ticketly-artwork[data-category="food"] .ticketly-artwork__pattern {
+  background-image: repeating-radial-gradient(
+    circle,
+    transparent 0 8px,
+    currentColor 9px 17px
+  );
+}
+
+/* Artwork typography */
+
+.ticketly-artwork__header,
+.ticketly-artwork__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.055em;
+}
+
+.ticketly-artwork__title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  margin: var(--space-4) 0;
+
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2.8rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.065em;
+
+  overflow-wrap: anywhere;
+}
+
+.ticketly-artwork__footer {
+  padding-top: var(--space-2);
+
+  border-top: 1px solid currentColor;
+}
+
+@media (max-width: 640px) {
+  .ticketly-artwork {
+    padding: var(--space-3);
+  }
+
+  .ticketly-artwork__title {
+    font-size: clamp(1.25rem, 5vw, 2rem);
+  }
+
+  .ticketly-artwork__header,
+  .ticketly-artwork__footer {
+    font-size: 0.5625rem;
+  }
+}
