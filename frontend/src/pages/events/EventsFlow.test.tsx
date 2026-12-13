@@ -240,3 +240,32 @@ describe("Customer event flow", () => {
     expect(sessionStorage.getItem("ticketly.session")).toBeNull();
   });
 });
+
+describe("Uncertain booking outcomes", () => {
+  it("blocks immediate resubmission after a network failure", async () => {
+    vi.mocked(bookTickets).mockRejectedValueOnce(
+      new ApiError(
+        0,
+        "NETWORK_ERROR",
+        "Connection interrupted",
+      ),
+    );
+
+    const user = setup(`/events/${event.id}`);
+
+    const button = await screen.findByRole("button", {
+      name: /^book tickets$/i,
+    });
+
+    await user.click(button);
+
+    expect(await screen.findByRole("alert"))
+      .toHaveTextContent("Check My bookings");
+
+    expect(button).toBeDisabled();
+
+    await user.click(button);
+
+    expect(bookTickets).toHaveBeenCalledTimes(1);
+  });
+});
