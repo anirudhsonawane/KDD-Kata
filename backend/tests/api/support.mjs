@@ -121,6 +121,12 @@ export function memoryStore() {
       return booking;
     },
 
+    async listBookings(userId) {
+      return bookings
+        .filter((booking) => booking.userId === userId)
+        .sort((a, b) => b.bookedAt - a.bookedAt || a.id.localeCompare(b.id));
+    },
+
     async addSeats(eventId, seats) {
       const event = events.find((event) => event.id === eventId);
 

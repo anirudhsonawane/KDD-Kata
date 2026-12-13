@@ -76,6 +76,8 @@ export interface BookingStore {
     tickets: number,
     clock: () => Date,
   ): Promise<BookingRecord>;
+
+  listBookings(userId: string): Promise<BookingRecord[]>;
 }
 
 export type Store = UserStore & EventStore & BookingStore;

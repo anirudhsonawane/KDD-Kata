@@ -76,6 +76,15 @@ export function connectStore(connectionString: string) {
         orderBy: [{ startsAt: "asc" }, { id: "asc" }],
       }),
 
+    listBookings: (userId) =>
+      prisma.booking.findMany({
+        where: {
+          userId,
+        },
+
+        orderBy: [{ bookedAt: "desc" }, { id: "asc" }],
+      }),
+
     bookEvent: (eventId, userId, tickets, clock) =>
       prisma.$transaction(
         async (tx) => {
