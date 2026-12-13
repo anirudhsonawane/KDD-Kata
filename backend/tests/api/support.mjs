@@ -76,6 +76,14 @@ export function memoryStore() {
         throw Object.assign(new Error("duplicate"), { code: "P2002" });
       }
 
+      if (event.availableSeats !== data.availableSeats) {
+        throw new HttpError(
+          409,
+          "STALE_INVENTORY",
+          "Inventory changed. Refresh the event before editing.",
+        );
+      }
+
       Object.assign(event, data, {
         updatedAt: new Date(),
       });

@@ -81,10 +81,34 @@ export function connectStore(connectionString: string) {
       }),
 
     updateEvent: (id, data) =>
-      prisma.event.update({
-        where: { id },
-        data,
-      }),
+      prisma.$transaction(
+        async (tx) => {
+          const current = await lockEvent(tx, id);
+
+          if (current.availableSeats !== data.availableSeats) {
+            throw new HttpError(
+              409,
+              "STALE_INVENTORY",
+              "Inventory changed. Refresh the event before editing.",
+            );
+          }
+
+          return tx.event.update({
+            where: { id },
+            data: {
+              eventCode: data.eventCode,
+              name: data.name,
+              venue: data.venue,
+              category: data.category,
+              startsAt: data.startsAt,
+              ticketPricePaise: data.ticketPricePaise,
+            },
+          });
+        },
+        {
+          isolationLevel: "ReadCommitted",
+        },
+      ),
 
     deleteEvent: async (id) => {
       await prisma.event.delete({
