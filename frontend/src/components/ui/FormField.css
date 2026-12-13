@@ -96,7 +96,7 @@
 }
 
 /* Read-only inputs */
-.ticketly-input:read-only {
+.ticketly-input[readonly]:not(:disabled) {
   background-color: var(--color-paper);
 }
 
