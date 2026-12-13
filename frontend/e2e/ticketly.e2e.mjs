@@ -44,7 +44,80 @@ async function signOut(page) {
   await expect(page).toHaveURL(/\/login$/);
 }
 
+async function auditResponsiveLayout(page, name, testInfo) {
+  const original = page.viewportSize();
+
+  const viewports = [
+    { width: 320, height: 568 },
+    { width: 375, height: 812 },
+    { width: 768, height: 1024 },
+    { width: 1024, height: 768 },
+    { width: 1440, height: 900 },
+    { width: 1920, height: 1080 },
+  ];
+
+  const results = [];
+
+  try {
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport);
+
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+
+        await new Promise((resolve) => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(resolve);
+          });
+        });
+      });
+
+      const result = await page.evaluate(() => {
+        const viewportWidth =
+          document.documentElement.clientWidth;
+
+        const documentWidth =
+          document.documentElement.scrollWidth;
+
+        return {
+          viewportWidth,
+          documentWidth,
+          overflow: Math.max(
+            0,
+            documentWidth - viewportWidth,
+          ),
+        };
+      });
+
+      results.push({
+        ...viewport,
+        ...result,
+      });
+
+      console.log(
+        `[Responsive] ${name} ${viewport.width}px: ` +
+        `${result.overflow}px overflow`,
+      );
+
+      expect.soft(
+        result.overflow,
+        `${name} at ${viewport.width}px has horizontal overflow`,
+      ).toBeLessThanOrEqual(1);
+    }
+  } finally {
+    if (original) {
+      await page.setViewportSize(original);
+    }
+
+    await testInfo.attach(`responsive-${name}.json`, {
+      body: JSON.stringify(results, null, 2),
+      contentType: "application/json",
+    });
+  }
+}
+
 async function auditAccessibility(page, name, testInfo) {
+  await auditResponsiveLayout(page, name, testInfo);
   const results = await new AxeBuilder({ page })
     .withTags([
       "wcag2a",
