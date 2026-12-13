@@ -1,5 +1,12 @@
-# Original AI sessions
+# AI Conversation History
 
-Add all original assessment-related chat exports or allowed public share links here. Do not replace them with summaries. This file is only an instruction; it is not a conversation export.
+AI tool used: ChatGPT (OpenAI)
 
-The assessment allows privacy redactions of credentials, personal information and local file paths. Review any share link or export before publishing it.
+The following links reference the original AI conversations
+used during the Ticketly assessment.
+
+## ChatGPT Sessions
+
+1. https://chatgpt.com/share/6b1e6f37-39e4-83ee-9944-7591c035ebab
+2. https://chatgpt.com/share/6b1e6f75-9fd8-83ec-995c-804b4041aeba
+3. https://chatgpt.com/share/6b1e6f7c-6304-83e8-b5c6-d45c0d944aa9
