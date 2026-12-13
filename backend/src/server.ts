@@ -10,8 +10,8 @@ if (!url || !secret || Buffer.byteLength(secret) < 32) {
 }
 const { store, close } = connectStore(url);
 const app = createApp({ store, jwtSecret: secret, origin:process.env.FRONTEND_ORIGIN });
-const server = app.listen(port, '127.0.0.1', () => {
-  console.log(`Ticketly API running at http://127.0.0.1:${port}`);
+const server = app.listen(port, '0.0.0.0', () => {
+  console.log(`Ticketly API running at http://0.0.0.0:${port}`);
 });
 for (const signal of ['SIGINT','SIGTERM'] as const) {
   process.once(signal, () => server.close(() => { void close().finally(() => process.exit(0)); }));
