@@ -1,0 +1,40 @@
+import type { Event } from "../types/event.types";
+
+export const sampleEvents: readonly Event[] = [
+  {
+    id: "11111111-1111-4111-8111-111111111111",
+    eventCode: "MUSIC-01",
+    name: "The Sound of Midnight",
+    venue: "Pune, Maharashtra",
+    category: "Music",
+    startsAt: "2027-01-16T13:30:00.000Z",
+    ticketPricePaise: 79900,
+    availableSeats: 42,
+    createdAt: "2026-12-13T07:00:00.000Z",
+    updatedAt: "2026-12-13T07:00:00.000Z",
+  },
+  {
+    id: "22222222-2222-4222-8222-222222222222",
+    eventCode: "TECH-01",
+    name: "Future Forward 2027",
+    venue: "Mumbai, Maharashtra",
+    category: "Technology",
+    startsAt: "2027-01-17T04:30:00.000Z",
+    ticketPricePaise: 49900,
+    availableSeats: 8,
+    createdAt: "2026-12-13T07:00:00.000Z",
+    updatedAt: "2026-12-13T07:00:00.000Z",
+  },
+  {
+    id: "33333333-3333-4333-8333-333333333333",
+    eventCode: "COMEDY-01",
+    name: "The Laughing Club",
+    venue: "Chhatrapati Sambhajinagar",
+    category: "Comedy",
+    startsAt: "2027-01-23T14:30:00.000Z",
+    ticketPricePaise: 39900,
+    availableSeats: 0,
+    createdAt: "2026-12-13T07:00:00.000Z",
+    updatedAt: "2026-12-13T07:00:00.000Z",
+  },
+];
