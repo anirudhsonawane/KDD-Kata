@@ -4,6 +4,10 @@ import { useAuth } from "../auth/auth.context";
 
 import { LoginPage } from "../pages/auth/LoginPage";
 import { RegisterPage } from "../pages/auth/RegisterPage";
+
+import { EventsPage } from "../pages/events/EventsPage";
+import { EventDetailPage } from "../pages/events/EventDetailPage";
+
 import { AppLayout } from "../components/layout/AppLayout";
 
 function GuestRoutes() {
@@ -67,6 +71,7 @@ export function AppRoutes() {
       <Route path="/" element={<Navigate to="/events" replace />} />
 
       {/* Public authentication routes */}
+
       <Route element={<GuestRoutes />}>
         <Route
           path="/login"
@@ -79,17 +84,12 @@ export function AppRoutes() {
         />
       </Route>
 
-      {/* Authenticated application routes */}
+      {/* Protected application routes */}
+
       <Route element={<ProtectedLayout />}>
-        <Route
-          path="/events"
-          element={
-            <RoutePage
-              title="Explore events"
-              description="Discover experiences worth showing up for. Event discovery is currently under development."
-            />
-          }
-        />
+        <Route path="/events" element={<EventsPage />} />
+
+        <Route path="/events/:eventId" element={<EventDetailPage />} />
 
         <Route
           path="/bookings"
@@ -102,6 +102,7 @@ export function AppRoutes() {
         />
 
         {/* Administrator-only routes */}
+
         <Route element={<AdministratorRoutes />}>
           <Route
             path="/admin"
@@ -114,6 +115,8 @@ export function AppRoutes() {
           />
         </Route>
       </Route>
+
+      {/* Fallback route */}
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
