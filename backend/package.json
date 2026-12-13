@@ -19,7 +19,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
-    "test:api": "npm run build && node --test tests/api/auth.mjs tests/api/events.mjs tests/api/search.mjs tests/api/query.mjs tests/api/bookings.mjs tests/api/seat-additions.mjs",
+    "test:api": "npm run build && node --test tests/api/auth.mjs tests/api/events.mjs tests/api/search.mjs tests/api/query.mjs tests/api/bookings.mjs tests/api/seat-additions.mjs tests/api/booking-history.mjs",
     "db:admin": "tsx src/admin.ts",
     "test:db": "vitest run"
   },
