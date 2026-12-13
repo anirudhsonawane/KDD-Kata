@@ -68,10 +68,11 @@ export function Navbar({ user, onSignOut }: LayoutProps) {
       </div>
 
       <div className="ticketly-container ticketly-navbar">
+        {/* Brand icon and wordmark */}
         <Link to="/events" className="ticketly-brand" onClick={closePanels}>
           <img
-            className="ticketly-brand__logo"
-            src="/assets/brand/ticketly-logo.svg"
+            className="ticketly-brand__icon"
+            src="/ticketly-favicon.svg"
             alt="Ticketly"
             width={42}
             height={42}
@@ -82,6 +83,7 @@ export function Navbar({ user, onSignOut }: LayoutProps) {
           </span>
         </Link>
 
+        {/* Primary navigation */}
         <nav
           id={navigationId}
           className="ticketly-navbar__links"
@@ -107,6 +109,7 @@ export function Navbar({ user, onSignOut }: LayoutProps) {
           )}
         </nav>
 
+        {/* Account and mobile navigation */}
         <div className="ticketly-navbar__actions">
           {user ? (
             <div

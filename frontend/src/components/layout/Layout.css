@@ -711,3 +711,35 @@
     transform: none;
   }
 }
+
+/* Ticketly standalone brand icon */
+
+.ticketly-brand {
+  gap: 10px;
+}
+
+.ticketly-brand__icon {
+  display: block;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .ticketly-brand__icon {
+    width: 35px;
+    height: 35px;
+  }
+
+  .ticketly-brand {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 400px) {
+  .ticketly-brand__icon {
+    width: 30px;
+    height: 30px;
+  }
+}

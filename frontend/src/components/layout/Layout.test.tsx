@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
+
 import userEvent from "@testing-library/user-event";
 
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -15,6 +16,10 @@ const customer = {
   role: "CUSTOMER" as const,
 };
 
+/* ========================================
+   NAVBAR TESTS
+   ======================================== */
+
 describe("Navbar", () => {
   it("renders the official Ticketly logo", () => {
     render(
@@ -27,7 +32,21 @@ describe("Navbar", () => {
       screen.getByRole("img", {
         name: "Ticketly",
       }),
-    ).toHaveAttribute("src", "/assets/brand/ticketly-logo.svg");
+    ).toHaveAttribute("src", "/ticketly-favicon.svg");
+  });
+
+  it("renders exactly one brand wordmark", () => {
+    render(
+      <MemoryRouter>
+        <Navbar user={null} />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getAllByText("ticketly.", {
+        exact: true,
+      }),
+    ).toHaveLength(1);
   });
 
   it("renders an accessible navigation landmark", () => {
@@ -152,6 +171,7 @@ describe("Navbar", () => {
     });
 
     await user.click(account);
+
     await user.keyboard("{Escape}");
 
     expect(account).toHaveAttribute("aria-expanded", "false");
@@ -237,6 +257,10 @@ describe("Navbar", () => {
   });
 });
 
+/* ========================================
+   FOOTER TESTS
+   ======================================== */
+
 describe("Footer", () => {
   it("renders a semantic footer landmark", () => {
     render(
@@ -312,6 +336,10 @@ describe("Footer", () => {
     ).not.toBeInTheDocument();
   });
 });
+
+/* ========================================
+   APPLICATION LAYOUT TESTS
+   ======================================== */
 
 describe("AppLayout", () => {
   it("renders page content inside the main landmark", () => {
