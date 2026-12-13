@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import {
   calculateBookingTotal,
   calculateSeatAddition,
+  calculateCancellationInventory,
 } from "../../dist/booking.js";
 
 import { HttpError } from "../../dist/http.js";
@@ -125,6 +126,37 @@ export function memoryStore() {
       return bookings
         .filter((booking) => booking.userId === userId)
         .sort((a, b) => b.bookedAt - a.bookedAt || a.id.localeCompare(b.id));
+    },
+
+    async cancelBooking(bookingId, userId, clock) {
+      const booking = bookings.find(
+        (booking) => booking.id === bookingId && booking.userId === userId,
+      );
+
+      if (!booking) {
+        throw new HttpError(404, "BOOKING_NOT_FOUND", "Booking not found");
+      }
+
+      const event = events.find((event) => event.id === booking.eventId);
+
+      if (!event) {
+        throw new HttpError(404, "EVENT_NOT_FOUND", "Event not found");
+      }
+
+      const now = clock();
+
+      const availableSeats = calculateCancellationInventory(
+        booking,
+        event,
+        now,
+      );
+
+      booking.status = "CANCELLED";
+
+      event.availableSeats = availableSeats;
+      event.updatedAt = now;
+
+      return booking;
     },
 
     async addSeats(eventId, seats) {

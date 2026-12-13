@@ -78,6 +78,12 @@ export interface BookingStore {
   ): Promise<BookingRecord>;
 
   listBookings(userId: string): Promise<BookingRecord[]>;
+
+  cancelBooking(
+    bookingId: string,
+    userId: string,
+    clock: () => Date,
+  ): Promise<BookingRecord>;
 }
 
 export type Store = UserStore & EventStore & BookingStore;

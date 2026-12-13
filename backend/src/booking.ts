@@ -1,5 +1,6 @@
 import { HttpError } from "./http.js";
-import type { EventRecord } from "./store.js";
+
+import type { BookingRecord, EventRecord } from "./store.js";
 
 const MAX_DATABASE_INTEGER = 2147483647;
 
@@ -64,4 +65,28 @@ export function calculateSeatAddition(
   }
 
   return total;
+}
+
+export function calculateCancellationInventory(
+  booking: BookingRecord,
+  event: EventRecord,
+  now: Date,
+): number {
+  if (booking.status !== "CONFIRMED") {
+    throw new HttpError(
+      409,
+      "BOOKING_ALREADY_CANCELLED",
+      "Booking has already been cancelled",
+    );
+  }
+
+  if (event.startsAt <= now) {
+    throw new HttpError(
+      409,
+      "EVENT_STARTED",
+      "Cannot cancel a booking after the event has started",
+    );
+  }
+
+  return calculateSeatAddition(event.availableSeats, booking.tickets);
 }

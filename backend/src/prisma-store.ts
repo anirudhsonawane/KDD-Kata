@@ -7,7 +7,11 @@ import type { EventRecord, Store } from "./store.js";
 
 import { eventWhere } from "./event-query.js";
 
-import { calculateBookingTotal, calculateSeatAddition } from "./booking.js";
+import {
+  calculateBookingTotal,
+  calculateSeatAddition,
+  calculateCancellationInventory,
+} from "./booking.js";
 
 import { HttpError } from "./http.js";
 
@@ -142,6 +146,84 @@ export function connectStore(connectionString: string) {
               availableSeats: {
                 increment: seats,
               },
+            },
+          });
+        },
+
+        {
+          isolationLevel: "ReadCommitted",
+        },
+      ),
+
+    cancelBooking: (bookingId, userId, clock) =>
+      prisma.$transaction(
+        async (tx) => {
+          const existingBooking = await tx.booking.findFirst({
+            where: {
+              id: bookingId,
+              userId,
+            },
+
+            select: {
+              eventId: true,
+            },
+          });
+
+          if (!existingBooking) {
+            throw new HttpError(404, "BOOKING_NOT_FOUND", "Booking not found");
+          }
+
+          const event = await lockEvent(tx, existingBooking.eventId);
+
+          // Re-read after acquiring the event lock.
+          const booking = await tx.booking.findFirst({
+            where: {
+              id: bookingId,
+              userId,
+            },
+          });
+
+          if (!booking) {
+            throw new HttpError(404, "BOOKING_NOT_FOUND", "Booking not found");
+          }
+
+          calculateCancellationInventory(booking, event, clock());
+
+          const updated = await tx.booking.updateMany({
+            where: {
+              id: bookingId,
+              userId,
+              status: "CONFIRMED",
+            },
+
+            data: {
+              status: "CANCELLED",
+            },
+          });
+
+          if (updated.count !== 1) {
+            throw new HttpError(
+              409,
+              "BOOKING_ALREADY_CANCELLED",
+              "Booking has already been cancelled",
+            );
+          }
+
+          await tx.event.update({
+            where: {
+              id: booking.eventId,
+            },
+
+            data: {
+              availableSeats: {
+                increment: booking.tickets,
+              },
+            },
+          });
+
+          return tx.booking.findUniqueOrThrow({
+            where: {
+              id: bookingId,
             },
           });
         },

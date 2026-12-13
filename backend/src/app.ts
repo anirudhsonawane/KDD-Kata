@@ -17,6 +17,8 @@ export function createApp(options: {
 }) {
   const app = express();
 
+  const clock = options.clock ?? (() => new Date());
+
   app.disable("x-powered-by");
 
   app.use(helmet());
@@ -35,16 +37,12 @@ export function createApp(options: {
 
   app.use("/api/auth", authRouter(options.store, options.jwtSecret));
 
-  app.use(
-    "/api/events",
-    eventRouter(
-      options.store,
-      options.jwtSecret,
-      options.clock ?? (() => new Date()),
-    ),
-  );
+  app.use("/api/events", eventRouter(options.store, options.jwtSecret, clock));
 
-  app.use("/api/bookings", bookingRouter(options.store, options.jwtSecret));
+  app.use(
+    "/api/bookings",
+    bookingRouter(options.store, options.jwtSecret, clock),
+  );
 
   app.use(notFound);
   app.use(errorHandler);
