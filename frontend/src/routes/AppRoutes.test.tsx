@@ -1,3 +1,4 @@
+import { CUSTOMER_TOKEN, ADMIN_TOKEN } from "../test/tokens";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -20,7 +21,7 @@ const customer: AuthSession = {
     email: "customer@example.test",
     role: "CUSTOMER",
   },
-  token: "customer-token",
+  token: CUSTOMER_TOKEN,
 };
 
 const admin: AuthSession = {
@@ -28,7 +29,7 @@ const admin: AuthSession = {
     ...customer.user,
     role: "ADMIN",
   },
-  token: "admin-token",
+  token: ADMIN_TOKEN,
 };
 
 function setup(path: string, session?: AuthSession) {

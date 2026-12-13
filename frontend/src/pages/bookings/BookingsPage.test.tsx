@@ -1,3 +1,4 @@
+import { CUSTOMER_TOKEN } from "../../test/tokens";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -66,7 +67,7 @@ function setup() {
         email: "customer@example.test",
         role: "CUSTOMER",
       },
-      token: "customer-token",
+      token: CUSTOMER_TOKEN,
     }),
   );
 
@@ -113,7 +114,7 @@ describe("Customer booking history", () => {
     expect(await confirmedCard()).toBeVisible();
 
     expect(listBookings).toHaveBeenCalledWith(
-      "customer-token",
+      CUSTOMER_TOKEN,
       expect.anything(),
     );
 
@@ -247,7 +248,7 @@ describe("Customer booking history", () => {
 
     expect(cancelBooking).toHaveBeenCalledWith(
       confirmed.id,
-      "customer-token",
+      CUSTOMER_TOKEN,
       expect.anything(),
     );
 

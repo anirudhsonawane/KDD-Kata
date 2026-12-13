@@ -1,3 +1,4 @@
+import { CUSTOMER_TOKEN } from "../../test/tokens";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -43,7 +44,7 @@ function setup(path = "/events") {
     "ticketly.session",
     JSON.stringify({
       user: customer,
-      token: "customer-token",
+      token: CUSTOMER_TOKEN,
     }),
   );
 
@@ -79,7 +80,7 @@ describe("Customer event flow", () => {
     ).toBeVisible();
 
     expect(listEvents).toHaveBeenCalledWith(
-      "customer-token",
+      CUSTOMER_TOKEN,
       expect.anything(),
     );
   });
@@ -102,7 +103,7 @@ describe("Customer event flow", () => {
     await waitFor(() => {
       expect(searchEvents).toHaveBeenCalledWith(
         expect.objectContaining({ name: "Live" }),
-        "customer-token",
+        CUSTOMER_TOKEN,
         expect.anything(),
       );
     });
@@ -186,7 +187,7 @@ describe("Customer event flow", () => {
     expect(bookTickets).toHaveBeenCalledWith(
       event.id,
       2,
-      "customer-token",
+      CUSTOMER_TOKEN,
       expect.anything(),
     );
   });

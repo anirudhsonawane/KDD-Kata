@@ -1,3 +1,4 @@
+import { ADMIN_TOKEN } from "../../test/tokens";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -49,7 +50,7 @@ function setup(role = "ADMIN") {
       email: "admin@example.test",
       role,
     },
-    token: "admin-token",
+    token: ADMIN_TOKEN,
   }));
 
   const user = userEvent.setup();
@@ -88,7 +89,7 @@ describe("Administrator dashboard", () => {
     })).toBeVisible();
 
     expect(listEvents).toHaveBeenCalledWith(
-      "admin-token",
+      ADMIN_TOKEN,
       expect.anything(),
     );
   });
@@ -157,7 +158,7 @@ describe("Administrator dashboard", () => {
         ticketPricePaise: 50000,
         availableSeats: 10,
       }),
-      "admin-token",
+      ADMIN_TOKEN,
     );
   });
 
@@ -189,7 +190,7 @@ describe("Administrator dashboard", () => {
     expect(updateEvent).toHaveBeenCalledWith(
       event.id,
       expect.objectContaining({ name: "Updated Music" }),
-      "admin-token",
+      ADMIN_TOKEN,
     );
   });
 
@@ -221,7 +222,7 @@ describe("Administrator dashboard", () => {
     expect(addSeats).toHaveBeenCalledWith(
       event.id,
       20,
-      "admin-token",
+      ADMIN_TOKEN,
     );
   });
 
@@ -244,7 +245,7 @@ describe("Administrator dashboard", () => {
       "Event deleted successfully.",
     )).toBeVisible();
 
-    expect(deleteEvent).toHaveBeenCalledWith(event.id, "admin-token");
+    expect(deleteEvent).toHaveBeenCalledWith(event.id, ADMIN_TOKEN);
   });
 
   it("displays backend deletion conflicts", async () => {
