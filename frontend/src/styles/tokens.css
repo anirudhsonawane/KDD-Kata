@@ -1,0 +1,80 @@
+:root {
+  /* Brand identity */
+  --color-accent: #d8f64a;
+  --color-ink: #20251d;
+  --color-paper: #f5f3e9;
+  --color-surface: #fffdf5;
+
+  /* Text */
+  --color-text-primary: #20251d;
+  --color-text-secondary: #64675e;
+
+  /* Borders */
+  --color-border: #20251d;
+  --color-border-muted: #b5b6a9;
+
+  /* Semantic colours */
+  --color-success: #34531b;
+  --color-success-surface: #e0efbf;
+
+  --color-warning: #663d1e;
+  --color-warning-surface: #f2d5b6;
+
+  --color-danger: #7c2b20;
+  --color-danger-surface: #f2d2ca;
+
+  --color-disabled: #dddcd3;
+  --color-disabled-text: #75756d;
+
+  --color-focus: #657b16;
+
+  /* Typography */
+  --font-display: "Space Grotesk", Arial, sans-serif;
+  --font-body: "Inter", Arial, sans-serif;
+  --font-mono: "Space Mono", monospace;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Geometry */
+  --radius-none: 0px;
+  --radius-small: 2px;
+  --radius-pill: 999px;
+
+  --border-width: 1.5px;
+  --border-width-strong: 2px;
+
+  /* Neo Brutalist shadows */
+  --shadow-small: 2px 2px 0 var(--color-ink);
+  --shadow-default: 4px 4px 0 var(--color-ink);
+  --shadow-large: 6px 6px 0 var(--color-ink);
+  --shadow-accent: 3px 3px 0 #788449;
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --duration-normal: 180ms;
+  --duration-slow: 300ms;
+
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Layout */
+  --container-width: 1280px;
+  --container-padding: 24px;
+  --navbar-height: 80px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --container-padding: 16px;
+    --navbar-height: 64px;
+  }
+}
