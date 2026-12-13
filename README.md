@@ -251,3 +251,44 @@ Assessment-related AI conversation history is retained separately in accordance 
 Incubyte Software Craftsperson Apprenticeship Assessment.
 
 [GitHub](https://github.com/anirudhsonawane)
+
+## Application Screenshots
+
+Screenshots captured directly from the running Ticketly
+application using Playwright and isolated test data.
+
+### Authentication
+
+| Login | Registration |
+| --- | --- |
+| ![Login](docs/screenshots/desktop/01-login.png) | ![Registration](docs/screenshots/desktop/02-registration.png) |
+
+### Event Discovery
+
+| Browse Events | Search and Filter |
+| --- | --- |
+| ![Events](docs/screenshots/desktop/03-event-discovery.png) | ![Search](docs/screenshots/desktop/04-event-search.png) |
+
+### Ticket Booking
+
+| Event Details | Booking Confirmation |
+| --- | --- |
+| ![Event Details](docs/screenshots/desktop/05-event-details.png) | ![Confirmation](docs/screenshots/desktop/06-booking-confirmation.png) |
+
+### Booking History
+
+![Booking History](docs/screenshots/desktop/07-my-bookings.png)
+
+### Administrator Dashboard
+
+![Administrator Dashboard](docs/screenshots/desktop/08-admin-dashboard.png)
+
+| Create Event | Inventory Management |
+| --- | --- |
+| ![Create Event](docs/screenshots/desktop/09-create-event.png) | ![Inventory](docs/screenshots/desktop/10-inventory-management.png) |
+
+### Mobile Experience
+
+| Event Discovery | Booking Confirmation |
+| --- | --- |
+| <img src="docs/screenshots/mobile/11-mobile-discovery.png" width="300" alt="Mobile event discovery"> | <img src="docs/screenshots/mobile/12-mobile-booking.png" width="300" alt="Mobile booking confirmation"> |
