@@ -1,0 +1,101 @@
+name: Ticketly CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Full application verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ticketly
+          POSTGRES_PASSWORD: ticketly_local_dev
+          POSTGRES_DB: ticketly
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U ticketly -d ticketly"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Configure isolated databases
+        run: |
+          cp backend/.env.example backend/.env
+          docker exec ${{ job.services.postgres.id }} psql -U ticketly -d ticketly -v ON_ERROR_STOP=1 -c "CREATE DATABASE ticketly_test;"
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Generate Prisma client and apply migrations
+        working-directory: backend
+        run: |
+          npm run db:validate
+          npm run db:generate
+          npm run db:deploy
+          DATABASE_URL="$(node --env-file=.env -p 'process.env.TEST_DATABASE_URL')" npm run db:deploy
+
+      - name: Verify backend
+        working-directory: backend
+        run: |
+          npm test
+          npm run typecheck
+          npm run build
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Verify frontend
+        working-directory: frontend
+        run: |
+          npm run test:coverage
+          npm run typecheck
+          npm run lint
+          npm run build
+
+      - name: Install Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify browser workflows
+        working-directory: frontend
+        run: npm run test:e2e
+
+      - name: Upload verification reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ticketly-verification-reports
+          path: |
+            frontend/coverage/
+            frontend/playwright-report/
+            frontend/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
