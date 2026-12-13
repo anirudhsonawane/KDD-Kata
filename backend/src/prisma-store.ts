@@ -1,5 +1,7 @@
 import { PrismaPg } from "@prisma/adapter-pg";
+
 import { PrismaClient } from "./generated/prisma/client.js";
+import type { Prisma } from "./generated/prisma/client.js";
 
 import type { EventRecord, Store } from "./store.js";
 
@@ -8,6 +10,24 @@ import { eventWhere } from "./event-query.js";
 import { calculateBookingTotal, calculateSeatAddition } from "./booking.js";
 
 import { HttpError } from "./http.js";
+
+async function lockEvent(
+  tx: Prisma.TransactionClient,
+  eventId: string,
+): Promise<EventRecord> {
+  const [event] = await tx.$queryRaw<EventRecord[]>`
+    SELECT *
+    FROM "events"
+    WHERE "id" = ${eventId}::uuid
+    FOR UPDATE
+  `;
+
+  if (!event) {
+    throw new HttpError(404, "EVENT_NOT_FOUND", "Event not found");
+  }
+
+  return event;
+}
 
 export function connectStore(connectionString: string) {
   const prisma = new PrismaClient({
@@ -59,16 +79,7 @@ export function connectStore(connectionString: string) {
     bookEvent: (eventId, userId, tickets, clock) =>
       prisma.$transaction(
         async (tx) => {
-          const [event] = await tx.$queryRaw<EventRecord[]>`
-            SELECT *
-            FROM "events"
-            WHERE "id" = ${eventId}::uuid
-            FOR UPDATE
-          `;
-
-          if (!event) {
-            throw new HttpError(404, "EVENT_NOT_FOUND", "Event not found");
-          }
+          const event = await lockEvent(tx, eventId);
 
           const bookedAt = clock();
 
@@ -90,7 +101,7 @@ export function connectStore(connectionString: string) {
             },
           });
 
-          const booking = await tx.booking.create({
+          return tx.booking.create({
             data: {
               eventId,
               userId,
@@ -99,8 +110,6 @@ export function connectStore(connectionString: string) {
               bookedAt,
             },
           });
-
-          return booking;
         },
 
         {
@@ -111,16 +120,7 @@ export function connectStore(connectionString: string) {
     addSeats: (eventId, seats) =>
       prisma.$transaction(
         async (tx) => {
-          const [event] = await tx.$queryRaw<EventRecord[]>`
-            SELECT *
-            FROM "events"
-            WHERE "id" = ${eventId}::uuid
-            FOR UPDATE
-          `;
-
-          if (!event) {
-            throw new HttpError(404, "EVENT_NOT_FOUND", "Event not found");
-          }
+          const event = await lockEvent(tx, eventId);
 
           calculateSeatAddition(event.availableSeats, seats);
 
