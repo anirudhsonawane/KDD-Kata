@@ -46,6 +46,7 @@ function EventDetail({ eventId }: { eventId: string }) {
   const [quantity, setQuantity] = useState("1");
 
   const [booking, setBooking] = useState(false);
+  const [outcomeUncertain, setOutcomeUncertain] = useState(false);
 
   const [receipt, setReceipt] = useState<Booking | null>(null);
 
@@ -134,6 +135,7 @@ function EventDetail({ eventId }: { eventId: string }) {
       loading ||
       loadError ||
       activeBooking.current ||
+      outcomeUncertain ||
       receipt
     ) {
       return;
@@ -177,6 +179,10 @@ function EventDetail({ eventId }: { eventId: string }) {
         cause.status === 0 ||
         cause.status >= 500 ||
         cause.code === "INVALID_RESPONSE";
+
+      if (uncertainResult) {
+        setOutcomeUncertain(true);
+      }
 
       setBookingError(
         uncertainResult
@@ -320,7 +326,7 @@ function EventDetail({ eventId }: { eventId: string }) {
                 max={event.availableSeats}
                 step={1}
                 value={quantity}
-                disabled={booking || loading || event.availableSeats === 0}
+                disabled={booking || loading || outcomeUncertain || event.availableSeats === 0}
                 onChange={(e) => {
                   setQuantity(e.target.value);
                   setBookingError(null);
@@ -348,13 +354,19 @@ function EventDetail({ eventId }: { eventId: string }) {
               {bookingError && (
                 <div className="events-error" role="alert">
                   {bookingError}
+
+                  {outcomeUncertain && (
+                    <Link to="/bookings">
+                      Check my bookings
+                    </Link>
+                  )}
                 </div>
               )}
 
               <Button
                 type="submit"
                 loading={booking}
-                disabled={!quantityValid || loading}
+                disabled={!quantityValid || loading || outcomeUncertain}
                 className="booking-submit"
               >
                 Book tickets
