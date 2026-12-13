@@ -274,3 +274,200 @@ describe("Administrator dashboard", () => {
     expect(await card()).toBeVisible();
   });
 });
+
+
+describe("Administrator recovery and boundaries", () => {
+  it.each([
+    { availableSeats: 8 },
+    { updatedAt: "2026-12-13T09:00:00.000Z" },
+  ])("prevents edits against stale event data: %j", async (changes) => {
+    const user = setup();
+
+    await user.click(
+      within(await card()).getByRole("button", {
+        name: /^edit event$/i,
+      }),
+    );
+
+    vi.mocked(listEvents).mockResolvedValueOnce([
+      { ...event, ...changes },
+    ]);
+
+    await user.click(
+      screen.getByRole("button", {
+        name: /^save event$/i,
+      }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Event or inventory changed. Refresh and reopen the editor.",
+    );
+
+    expect(updateEvent).not.toHaveBeenCalled();
+  });
+
+  it("prevents updating an event that is no longer available", async () => {
+    const user = setup();
+
+    await user.click(
+      within(await card()).getByRole("button", {
+        name: /^edit event$/i,
+      }),
+    );
+
+    vi.mocked(listEvents).mockResolvedValueOnce([]);
+
+    await user.click(
+      screen.getByRole("button", {
+        name: /^save event$/i,
+      }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Event is no longer available. Refresh the dashboard.",
+    );
+
+    expect(updateEvent).not.toHaveBeenCalled();
+  });
+
+  it("recovers from failed dashboard requests", async () => {
+    vi.mocked(listEvents).mockRejectedValueOnce(
+      new ApiError(503, "UNAVAILABLE", "Events unavailable"),
+    );
+
+    const user = setup();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Events unavailable",
+    );
+
+    await user.click(
+      screen.getByRole("button", {
+        name: /^try again$/i,
+      }),
+    );
+
+    expect(await card()).toBeVisible();
+    expect(listEvents).toHaveBeenCalledTimes(2);
+  });
+
+  it("requires refresh after an uncertain inventory update", async () => {
+    vi.mocked(addSeats).mockRejectedValueOnce(
+      new ApiError(0, "NETWORK_ERROR", "Connection interrupted"),
+    );
+
+    const user = setup();
+
+    await user.click(
+      within(await card()).getByRole("button", {
+        name: /^add seats$/i,
+      }),
+    );
+
+    await user.type(
+      screen.getByLabelText(/^additional seats/i),
+      "5",
+    );
+
+    await user.click(
+      screen.getByRole("button", {
+        name: /^confirm seat addition$/i,
+      }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Refresh events to verify the result before retrying.",
+    );
+
+    expect(
+      within(await card()).getByRole("button", {
+        name: /^add seats$/i,
+      }),
+    ).toBeDisabled();
+
+    expect(
+      screen.getByRole("button", {
+        name: /^create event$/i,
+      }),
+    ).toBeDisabled();
+
+    await user.click(
+      screen.getByRole("button", {
+        name: /^refresh events$/i,
+      }),
+    );
+
+    expect(
+      within(await card()).getByRole("button", {
+        name: /^add seats$/i,
+      }),
+    ).toBeEnabled();
+
+    expect(addSeats).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("clears the session after an unauthorized mutation", async () => {
+    vi.mocked(deleteEvent).mockRejectedValueOnce(
+      new ApiError(401, "UNAUTHENTICATED", "Session expired"),
+    );
+
+    const user = setup();
+
+    await user.click(
+      within(await card()).getByRole("button", {
+        name: /^delete event$/i,
+      }),
+    );
+
+    await user.click(
+      screen.getByRole("button", {
+        name: /^confirm deletion$/i,
+      }),
+    );
+
+    expect(
+      await screen.findByRole("heading", {
+        name: /welcome back/i,
+      }),
+    ).toBeVisible();
+
+    expect(sessionStorage.getItem("ticketly.session")).toBeNull();
+  });
+
+  it("rejects invalid seat additions before calling the API", async () => {
+    const user = setup();
+
+    await user.click(
+      within(await card()).getByRole("button", {
+        name: /^add seats$/i,
+      }),
+    );
+
+    await user.type(
+      screen.getByLabelText(/^additional seats/i),
+      "0",
+    );
+
+    await user.click(
+      screen.getByRole("button", {
+        name: /^confirm seat addition$/i,
+      }),
+    );
+
+    expect(await screen.findByRole("alert")).toBeVisible();
+    expect(addSeats).not.toHaveBeenCalled();
+  });
+
+  it("displays an empty administrator dashboard", async () => {
+    vi.mocked(listEvents).mockResolvedValueOnce([]);
+
+    setup();
+
+    expect(
+      await screen.findByRole("heading", {
+        name: /no upcoming events/i,
+      }),
+    ).toBeVisible();
+  });
+});

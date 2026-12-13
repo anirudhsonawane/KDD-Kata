@@ -341,3 +341,166 @@ describe("Customer booking history", () => {
     expect(sessionStorage.getItem("ticketly.session")).toBeNull();
   });
 });
+
+
+describe("Booking history recovery", () => {
+  it("recovers from a failed booking history request", async () => {
+    vi.mocked(listBookings).mockRejectedValueOnce(
+      new ApiError(503, "UNAVAILABLE", "History unavailable"),
+    );
+
+    const user = setup();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "History unavailable",
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: /^try again$/i }),
+    );
+
+    expect(await confirmedCard()).toBeVisible();
+    expect(listBookings).toHaveBeenCalledTimes(2);
+  });
+
+  it("retains booking records when event metadata fails", async () => {
+    vi.mocked(listEvents).mockRejectedValueOnce(
+      new ApiError(503, "UNAVAILABLE", "Events unavailable"),
+    );
+
+    setup();
+
+    const card = within(await confirmedCard());
+
+    expect(
+      card.getByRole("heading", {
+        name: "Event details unavailable",
+      }),
+    ).toBeVisible();
+
+    expect(card.getByText("₹1,000")).toBeVisible();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("restores all bookings from an empty filtered result", async () => {
+    vi.mocked(listBookings).mockResolvedValueOnce([confirmed]);
+
+    const user = setup();
+
+    await confirmedCard();
+
+    await user.click(
+      screen.getByRole("button", { name: /^cancelled$/i }),
+    );
+
+    expect(
+      await screen.findByRole("heading", {
+        name: /no matching bookings/i,
+      }),
+    ).toBeVisible();
+
+    await user.click(
+      screen.getByRole("button", {
+        name: /^show all bookings$/i,
+      }),
+    );
+
+    expect(await confirmedCard()).toBeVisible();
+
+    expect(
+      screen.getByRole("button", {
+        name: /^all bookings$/i,
+      }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("blocks cancellation retries after an uncertain response", async () => {
+    vi.mocked(cancelBooking).mockRejectedValueOnce(
+      new ApiError(0, "NETWORK_ERROR", "Connection interrupted"),
+    );
+
+    const user = setup();
+
+    await beginCancellation(user);
+
+    await user.click(
+      screen.getByRole("button", {
+        name: /confirm cancellation/i,
+      }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Refresh your booking history before trying again.",
+    );
+
+    const button = within(await confirmedCard()).getByRole(
+      "button",
+      { name: /^cancel booking$/i },
+    );
+
+    expect(button).toBeDisabled();
+
+    await user.click(button);
+
+    expect(cancelBooking).toHaveBeenCalledTimes(1);
+  });
+
+  it("restores cancellation controls after refreshing history", async () => {
+    vi.mocked(cancelBooking).mockRejectedValueOnce(
+      new ApiError(503, "UNAVAILABLE", "Cancellation unavailable"),
+    );
+
+    const user = setup();
+
+    await beginCancellation(user);
+
+    await user.click(
+      screen.getByRole("button", {
+        name: /confirm cancellation/i,
+      }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Refresh your booking history before trying again.",
+    );
+
+    await user.click(
+      screen.getByRole("button", {
+        name: /^refresh bookings$/i,
+      }),
+    );
+
+    expect(
+      within(await confirmedCard()).getByRole("button", {
+        name: /^cancel booking$/i,
+      }),
+    ).toBeEnabled();
+
+    expect(listBookings).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("clears the session if cancellation returns unauthorized", async () => {
+    vi.mocked(cancelBooking).mockRejectedValueOnce(
+      new ApiError(401, "UNAUTHENTICATED", "Session expired"),
+    );
+
+    const user = setup();
+
+    await beginCancellation(user);
+
+    await user.click(
+      screen.getByRole("button", {
+        name: /confirm cancellation/i,
+      }),
+    );
+
+    expect(
+      await screen.findByRole("heading", {
+        name: /welcome back/i,
+      }),
+    ).toBeVisible();
+
+    expect(sessionStorage.getItem("ticketly.session")).toBeNull();
+  });
+});

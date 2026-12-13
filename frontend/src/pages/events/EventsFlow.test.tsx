@@ -1,6 +1,6 @@
 import { CUSTOMER_TOKEN } from "../../test/tokens";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 
@@ -267,5 +267,226 @@ describe("Uncertain booking outcomes", () => {
     await user.click(button);
 
     expect(bookTickets).toHaveBeenCalledTimes(1);
+  });
+});
+
+
+describe("Event discovery boundaries", () => {
+  it.each([
+    ["10.123", "Enter a valid non-negative ticket price."],
+    ["21474836.48", "Ticket price exceeds the supported range."],
+  ])("rejects unsupported price %s", async (price, message) => {
+    const user = setup();
+
+    await screen.findByRole("heading", {
+      name: "Live Music",
+    });
+
+    fireEvent.change(
+      screen.getByLabelText(/^minimum price/i),
+      { target: { value: price } },
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: /^search events$/i }),
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent(message);
+    expect(searchEvents).not.toHaveBeenCalled();
+  });
+
+  it("rejects inverted price ranges", async () => {
+    const user = setup();
+
+    await screen.findByRole("heading", { name: "Live Music" });
+
+    fireEvent.change(
+      screen.getByLabelText(/^minimum price/i),
+      { target: { value: "1000" } },
+    );
+
+    fireEvent.change(
+      screen.getByLabelText(/^maximum price/i),
+      { target: { value: "500" } },
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: /^search events$/i }),
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Minimum price cannot exceed maximum price.",
+    );
+
+    expect(searchEvents).not.toHaveBeenCalled();
+  });
+
+  it("rejects inverted date ranges", async () => {
+    const user = setup();
+
+    await screen.findByRole("heading", { name: "Live Music" });
+
+    fireEvent.change(
+      screen.getByLabelText(/^from date/i),
+      { target: { value: "2027-07-01" } },
+    );
+
+    fireEvent.change(
+      screen.getByLabelText(/^to date/i),
+      { target: { value: "2027-06-01" } },
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: /^search events$/i }),
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Start date cannot be after the end date.",
+    );
+
+    expect(searchEvents).not.toHaveBeenCalled();
+  });
+
+  it("normalizes combined event search filters", async () => {
+    const user = setup();
+
+    await screen.findByRole("heading", { name: "Live Music" });
+
+    await user.type(
+      screen.getByLabelText(/^event name/i),
+      " Live ",
+    );
+
+    await user.type(
+      screen.getByLabelText(/^venue/i),
+      " Pune ",
+    );
+
+    await user.selectOptions(
+      screen.getByLabelText(/^category/i),
+      "Music",
+    );
+
+    fireEvent.change(
+      screen.getByLabelText(/^from date/i),
+      { target: { value: "2027-06-01" } },
+    );
+
+    fireEvent.change(
+      screen.getByLabelText(/^to date/i),
+      { target: { value: "2027-06-30" } },
+    );
+
+    fireEvent.change(
+      screen.getByLabelText(/^minimum price/i),
+      { target: { value: "99.99" } },
+    );
+
+    fireEvent.change(
+      screen.getByLabelText(/^maximum price/i),
+      { target: { value: "500.50" } },
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: /^search events$/i }),
+    );
+
+    await waitFor(() => {
+      expect(searchEvents).toHaveBeenCalledWith(
+        {
+          name: "Live",
+          venue: "Pune",
+          category: "Music",
+          from: "2027-06-01",
+          to: "2027-06-30",
+          minPricePaise: 9999,
+          maxPricePaise: 50050,
+        },
+        CUSTOMER_TOKEN,
+        expect.anything(),
+      );
+    });
+  });
+
+  it("clears filters and restores the event list", async () => {
+    const user = setup();
+
+    await screen.findByRole("heading", { name: "Live Music" });
+
+    await user.type(
+      screen.getByLabelText(/^event name/i),
+      "Live",
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: /^search events$/i }),
+    );
+
+    await screen.findByRole("heading", { name: "Live Music" });
+
+    await user.click(
+      screen.getByRole("button", { name: /^clear filters$/i }),
+    );
+
+    expect(screen.getByLabelText(/^event name/i)).toHaveValue("");
+
+    await waitFor(() => {
+      expect(listEvents).toHaveBeenCalledTimes(2);
+    });
+
+    expect(
+      await screen.findByRole("heading", { name: "Live Music" }),
+    ).toBeVisible();
+  });
+
+  it("retries a failed search with the original filters", async () => {
+    vi.mocked(searchEvents).mockRejectedValueOnce(
+      new ApiError(503, "UNAVAILABLE", "Search unavailable"),
+    );
+
+    const user = setup();
+
+    await screen.findByRole("heading", { name: "Live Music" });
+
+    await user.type(
+      screen.getByLabelText(/^event name/i),
+      "Live",
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: /^search events$/i }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Search unavailable",
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: /^try again$/i }),
+    );
+
+    expect(
+      await screen.findByRole("heading", { name: "Live Music" }),
+    ).toBeVisible();
+
+    expect(searchEvents).toHaveBeenCalledTimes(2);
+
+    expect(searchEvents).toHaveBeenLastCalledWith(
+      expect.objectContaining({ name: "Live" }),
+      CUSTOMER_TOKEN,
+      expect.anything(),
+    );
+  });
+
+  it("displays an empty state when no upcoming events exist", async () => {
+    vi.mocked(listEvents).mockResolvedValueOnce([]);
+
+    setup();
+
+    expect(
+      await screen.findByRole("heading", {
+        name: /no upcoming events/i,
+      }),
+    ).toBeVisible();
   });
 });
