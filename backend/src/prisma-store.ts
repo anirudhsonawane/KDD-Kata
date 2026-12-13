@@ -3,7 +3,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "./generated/prisma/client.js";
 import type { Prisma } from "./generated/prisma/client.js";
 
-import type { EventRecord, Store } from "./store.js";
+import type { BookingRecord, EventRecord, Store } from "./store.js";
 
 import { eventWhere } from "./event-query.js";
 
@@ -31,6 +31,25 @@ async function lockEvent(
   }
 
   return event;
+}
+
+async function findOwnedBooking(
+  tx: Prisma.TransactionClient,
+  bookingId: string,
+  userId: string,
+): Promise<BookingRecord> {
+  const booking = await tx.booking.findFirst({
+    where: {
+      id: bookingId,
+      userId,
+    },
+  });
+
+  if (!booking) {
+    throw new HttpError(404, "BOOKING_NOT_FOUND", "Booking not found");
+  }
+
+  return booking;
 }
 
 export function connectStore(connectionString: string) {
@@ -158,34 +177,13 @@ export function connectStore(connectionString: string) {
     cancelBooking: (bookingId, userId, clock) =>
       prisma.$transaction(
         async (tx) => {
-          const existingBooking = await tx.booking.findFirst({
-            where: {
-              id: bookingId,
-              userId,
-            },
-
-            select: {
-              eventId: true,
-            },
-          });
-
-          if (!existingBooking) {
-            throw new HttpError(404, "BOOKING_NOT_FOUND", "Booking not found");
-          }
+          const existingBooking = await findOwnedBooking(tx, bookingId, userId);
 
           const event = await lockEvent(tx, existingBooking.eventId);
 
-          // Re-read after acquiring the event lock.
-          const booking = await tx.booking.findFirst({
-            where: {
-              id: bookingId,
-              userId,
-            },
-          });
-
-          if (!booking) {
-            throw new HttpError(404, "BOOKING_NOT_FOUND", "Booking not found");
-          }
+          // Retrieve the latest booking state after
+          // acquiring the shared event inventory lock.
+          const booking = await findOwnedBooking(tx, bookingId, userId);
 
           calculateCancellationInventory(booking, event, clock());
 
