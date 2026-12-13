@@ -243,3 +243,101 @@ describe("Booking concurrency and transactional integrity", () => {
     }
   });
 });
+
+describe("Administrator inventory concurrency", () => {
+  function editData(event: Awaited<ReturnType<typeof createFixture>>["event"]) {
+    return {
+      eventCode: event.eventCode,
+      name: "Updated event name",
+      venue: event.venue,
+      category: event.category,
+      startsAt: event.startsAt,
+      ticketPricePaise: event.ticketPricePaise,
+      availableSeats: event.availableSeats,
+    };
+  }
+
+  it("rejects stale event edits after a customer booking", async () => {
+    const fixture = await createFixture(10);
+    const { store, event, firstCustomer } = fixture;
+
+    try {
+      await store.bookEvent(
+        event.id, firstCustomer.id, 3, clock,
+      );
+
+      await expect(
+        store.updateEvent(event.id, editData(event)),
+      ).rejects.toMatchObject({
+        code: "STALE_INVENTORY",
+      });
+
+      expect(await readInventory(event.id)).toBe(7);
+      expect(await countBookings(event.id)).toBe(1);
+    } finally {
+      await fixture.cleanup();
+    }
+  });
+
+  it("never loses inventory during concurrent booking and event editing", async () => {
+    const fixture = await createFixture(10);
+    const { store, event, firstCustomer } = fixture;
+
+    try {
+      const [booking, edit] = await Promise.allSettled([
+        store.bookEvent(
+          event.id, firstCustomer.id, 3, clock,
+        ),
+        store.updateEvent(event.id, editData(event)),
+      ]);
+
+      expect(booking.status).toBe("fulfilled");
+
+      if (edit.status === "rejected") {
+        expect(edit.reason).toMatchObject({
+          code: "STALE_INVENTORY",
+        });
+      }
+
+      expect(await readInventory(event.id)).toBe(7);
+      expect(await countBookings(event.id)).toBe(1);
+    } finally {
+      await fixture.cleanup();
+    }
+  });
+
+  it("preserves new inventory when an administrator submits a stale edit", async () => {
+    const fixture = await createFixture(10);
+    const { store, event } = fixture;
+
+    try {
+      await store.addSeats(event.id, 5);
+
+      await expect(
+        store.updateEvent(event.id, editData(event)),
+      ).rejects.toMatchObject({
+        code: "STALE_INVENTORY",
+      });
+
+      expect(await readInventory(event.id)).toBe(15);
+    } finally {
+      await fixture.cleanup();
+    }
+  });
+
+  it("allows metadata updates with current inventory", async () => {
+    const fixture = await createFixture(10);
+    const { store, event } = fixture;
+
+    try {
+      const updated = await store.updateEvent(
+        event.id, editData(event),
+      );
+
+      expect(updated.name).toBe("Updated event name");
+      expect(await readInventory(event.id)).toBe(10);
+    } finally {
+      await fixture.cleanup();
+    }
+  });
+});

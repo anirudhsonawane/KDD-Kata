@@ -48,3 +48,40 @@ test('list returns future events in chronological order and excludes past events
   assert.equal(r.status,200);
   assert.deepEqual(r.body.map(e=>e.eventCode),['LIVE01','LATE']);
 });
+
+test('rejects stale inventory during administrator event updates', async () => {
+  const { api, admin, customer } = setup();
+
+  const created = await api.post('/api/events')
+    .set('Authorization', admin)
+    .send(eventData);
+
+  assert.equal(created.status, 201);
+
+  const path = '/api/events/' + created.body.id;
+
+  const booked = await api.post(path + '/book')
+    .set('Authorization', customer)
+    .send({ tickets: 3 });
+
+  assert.equal(booked.status, 201);
+
+  const stale = await api.put(path)
+    .set('Authorization', admin)
+    .send({ ...eventData, name: 'Stale edit' });
+
+  assert.equal(stale.status, 409);
+  assert.equal(stale.body.error.code, 'STALE_INVENTORY');
+
+  const current = await api.put(path)
+    .set('Authorization', admin)
+    .send({
+      ...eventData,
+      name: 'Current edit',
+      availableSeats: eventData.availableSeats - 3,
+    });
+
+  assert.equal(current.status, 200);
+  assert.equal(current.body.availableSeats, 17);
+  assert.equal(current.body.name, 'Current edit');
+});
