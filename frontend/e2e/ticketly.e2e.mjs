@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -41,6 +42,41 @@ async function signOut(page) {
   }).click();
 
   await expect(page).toHaveURL(/\/login$/);
+}
+
+async function auditAccessibility(page, name, testInfo) {
+  const results = await new AxeBuilder({ page })
+    .withTags([
+      "wcag2a",
+      "wcag2aa",
+      "wcag21a",
+      "wcag21aa",
+    ])
+    .analyze();
+
+  await testInfo.attach(`accessibility-${name}.json`, {
+    body: JSON.stringify(results, null, 2),
+    contentType: "application/json",
+  });
+
+  const violations = results.violations.map((violation) => ({
+    id: violation.id,
+    impact: violation.impact,
+    description: violation.description,
+    elements: violation.nodes.map((node) => ({
+      target: node.target,
+      summary: node.failureSummary,
+    })),
+  }));
+
+  console.log(
+    `[Accessibility] ${name}: ${violations.length} violations`,
+  );
+
+  expect.soft(
+    violations,
+    `Accessibility violations on ${name}`,
+  ).toEqual([]);
 }
 
 async function expectNoOverflow(page) {
@@ -103,6 +139,9 @@ test("complete administrator and customer booking lifecycle", async ({
     });
 
     await test.step("Administrator creates an event", async () => {
+      await page.goto("/login");
+      await auditAccessibility(page, "login", testInfo);
+
       await login(page, adminEmail, password);
 
       await expect(page).toHaveURL(/\/admin$/);
@@ -114,6 +153,8 @@ test("complete administrator and customer booking lifecycle", async ({
       await page.getByRole("button", {
         name: /^create event$/i,
       }).click();
+
+      await auditAccessibility(page, "event-creation", testInfo);
 
       await page.getByLabel(/^event code/i).fill(eventCode);
       await page.getByLabel(/^event name/i).fill(eventName);
@@ -140,12 +181,14 @@ test("complete administrator and customer booking lifecycle", async ({
       );
 
       await expectNoOverflow(page);
+      await auditAccessibility(page, "admin-dashboard", testInfo);
 
       await signOut(page);
     });
 
     await test.step("Customer registers and discovers the event", async () => {
       await page.goto("/register");
+      await auditAccessibility(page, "registration", testInfo);
 
       await page.getByLabel(/^full name/i)
         .fill("E2E Customer");
@@ -178,6 +221,8 @@ test("complete administrator and customer booking lifecycle", async ({
 
       await expectNoOverflow(page);
 
+      await auditAccessibility(page, "event-discovery", testInfo);
+
       if (testInfo.project.name === "mobile-chromium") {
         await page.getByRole("button", {
           name: "Toggle navigation",
@@ -204,6 +249,8 @@ test("complete administrator and customer booking lifecycle", async ({
 
       await page.getByLabel(/^ticket quantity/i).fill("2");
 
+      await auditAccessibility(page, "event-details", testInfo);
+
       await expect(page.getByText("₹1,000", {
         exact: true,
       })).toBeVisible();
@@ -216,9 +263,13 @@ test("complete administrator and customer booking lifecycle", async ({
         name: /booking confirmed/i,
       })).toBeVisible();
 
+      await auditAccessibility(page, "booking-confirmation", testInfo);
+
       await page.goto("/bookings");
 
       await expect(bookingCard()).toContainText("₹1,000");
+
+      await auditAccessibility(page, "booking-history", testInfo);
 
       await page.reload();
 
