@@ -1,3 +1,4 @@
+import { AdminPage } from "../pages/admin/AdminPage";
 import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 
 import { useAuth } from "../auth/auth.context";
@@ -51,18 +52,6 @@ function AdministratorRoutes() {
   return <Outlet />;
 }
 
-function AdminPlaceholder() {
-  return (
-    <section className="ticketly-container ticketly-route-page">
-      <h1>Administrator dashboard</h1>
-
-      <p>
-        Manage events and ticket inventory. The management interface is
-        currently under development.
-      </p>
-    </section>
-  );
-}
 
 export function AppRoutes() {
   const { authenticate } = useAuth();
@@ -91,7 +80,7 @@ export function AppRoutes() {
         <Route path="/bookings" element={<BookingsPage />} />
 
         <Route element={<AdministratorRoutes />}>
-          <Route path="/admin" element={<AdminPlaceholder />} />
+          <Route path="/admin" element={<AdminPage />} />
         </Route>
       </Route>
 

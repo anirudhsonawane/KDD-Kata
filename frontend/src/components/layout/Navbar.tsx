@@ -107,6 +107,16 @@ export function Navbar({ user, onSignOut }: LayoutProps) {
               My bookings
             </NavLink>
           )}
+
+          {user?.role === "ADMIN" && (
+            <NavLink
+              to="/admin"
+              className="ticketly-navbar__link"
+              onClick={closePanels}
+            >
+              Admin dashboard
+            </NavLink>
+          )}
         </nav>
 
         {/* Account and mobile navigation */}
