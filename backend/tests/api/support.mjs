@@ -1,6 +1,10 @@
 import { randomUUID } from "node:crypto";
 
-import { calculateBookingTotal } from "../../dist/booking.js";
+import {
+  calculateBookingTotal,
+  calculateSeatAddition,
+} from "../../dist/booking.js";
+
 import { HttpError } from "../../dist/http.js";
 
 export const secret = "test-only-secret-at-least-32-characters-long";
@@ -115,6 +119,20 @@ export function memoryStore() {
       bookings.push(booking);
 
       return booking;
+    },
+
+    async addSeats(eventId, seats) {
+      const event = events.find((event) => event.id === eventId);
+
+      if (!event) {
+        throw new HttpError(404, "EVENT_NOT_FOUND", "Event not found");
+      }
+
+      event.availableSeats = calculateSeatAddition(event.availableSeats, seats);
+
+      event.updatedAt = new Date();
+
+      return event;
     },
 
     async listEvents(filter) {

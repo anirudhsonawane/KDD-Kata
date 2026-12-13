@@ -55,6 +55,8 @@ export interface EventStore {
   deleteEvent(id: string): Promise<void>;
 
   listEvents(filter: EventFilter): Promise<EventRecord[]>;
+
+  addSeats(eventId: string, seats: number): Promise<EventRecord>;
 }
 
 export interface BookingRecord {

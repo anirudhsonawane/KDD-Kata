@@ -40,6 +40,12 @@ const bookingInput = z
   })
   .strict();
 
+const seatAdditionInput = z
+  .object({
+    seats: z.number().int().min(1).max(2147483647),
+  })
+  .strict();
+
 function eventError(error: unknown): never {
   if (isDatabaseError(error, "P2002")) {
     throw new HttpError(409, "EVENT_CODE_EXISTS", "Event code already exists");
@@ -97,6 +103,17 @@ export function eventRouter(store: Store, secret: string, clock: () => Date) {
     );
 
     res.status(201).json(booking);
+  });
+
+  // Add available seats
+  router.post("/:id/add-seats", requireAdmin, async (req, res) => {
+    const eventId = idSchema.parse(req.params.id);
+
+    const { seats } = seatAdditionInput.parse(req.body);
+
+    const event = await store.addSeats(eventId, seats);
+
+    res.status(200).json(event);
   });
 
   // Create an event

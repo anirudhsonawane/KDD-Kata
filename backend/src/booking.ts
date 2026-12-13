@@ -1,6 +1,8 @@
 import { HttpError } from "./http.js";
 import type { EventRecord } from "./store.js";
 
+const MAX_DATABASE_INTEGER = 2147483647;
+
 export function calculateBookingTotal(
   event: EventRecord,
   tickets: number,
@@ -28,11 +30,36 @@ export function calculateBookingTotal(
 
   const total = event.ticketPricePaise * tickets;
 
-  if (total > 2147483647) {
+  if (total > MAX_DATABASE_INTEGER) {
     throw new HttpError(
       400,
       "PRICE_OVERFLOW",
       "Booking total exceeds supported range",
+    );
+  }
+
+  return total;
+}
+
+export function calculateSeatAddition(
+  availableSeats: number,
+  seats: number,
+): number {
+  if (!Number.isInteger(seats) || seats < 1) {
+    throw new HttpError(
+      400,
+      "INVALID_QUANTITY",
+      "Seat quantity must be a positive integer",
+    );
+  }
+
+  const total = availableSeats + seats;
+
+  if (total > MAX_DATABASE_INTEGER) {
+    throw new HttpError(
+      400,
+      "INVENTORY_OVERFLOW",
+      "Available seats exceed supported range",
     );
   }
 

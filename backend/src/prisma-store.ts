@@ -4,7 +4,9 @@ import { PrismaClient } from "./generated/prisma/client.js";
 import type { EventRecord, Store } from "./store.js";
 
 import { eventWhere } from "./event-query.js";
-import { calculateBookingTotal } from "./booking.js";
+
+import { calculateBookingTotal, calculateSeatAddition } from "./booking.js";
+
 import { HttpError } from "./http.js";
 
 export function connectStore(connectionString: string) {
@@ -99,6 +101,40 @@ export function connectStore(connectionString: string) {
           });
 
           return booking;
+        },
+
+        {
+          isolationLevel: "ReadCommitted",
+        },
+      ),
+
+    addSeats: (eventId, seats) =>
+      prisma.$transaction(
+        async (tx) => {
+          const [event] = await tx.$queryRaw<EventRecord[]>`
+            SELECT *
+            FROM "events"
+            WHERE "id" = ${eventId}::uuid
+            FOR UPDATE
+          `;
+
+          if (!event) {
+            throw new HttpError(404, "EVENT_NOT_FOUND", "Event not found");
+          }
+
+          calculateSeatAddition(event.availableSeats, seats);
+
+          return tx.event.update({
+            where: {
+              id: eventId,
+            },
+
+            data: {
+              availableSeats: {
+                increment: seats,
+              },
+            },
+          });
         },
 
         {
